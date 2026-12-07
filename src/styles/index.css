@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 250 248 245; /* #FAF8F5 */
+    --foreground: 31 42 46; /* #1F2A2E */
+    --card: 255 255 255; /* #FFFFFF */
+    --card-foreground: 31 42 46;
+    --popover: 255 255 255;
+    --popover-foreground: 31 42 46;
+    --primary: 47 107 94; /* #2F6B5E */
+    --primary-hover: 36 83 73; /* #245349 */
+    --primary-tint: 230 240 236; /* #E6F0EC */
+    --primary-foreground: 255 255 255;
+    --secondary: 245 230 224; /* #F5E6E0 */
+    --secondary-foreground: 31 42 46;
+    --muted: 243 239 233; /* derived: between background and border */
+    --muted-foreground: 107 118 114; /* #6B7672 */
+    --accent: 201 166 107; /* #C9A66B */
+    --accent-foreground: 31 42 46;
+    --success: 63 143 107; /* #3F8F6B */
+    --warning: 217 154 61; /* #D99A3D */
+    --destructive: 200 85 61; /* #C8553D */
+    --destructive-foreground: 255 255 255;
+    --info: 74 127 167; /* #4A7FA7 */
+    --border: 232 227 219; /* #E8E3DB */
+    --input: 232 227 219;
+    --ring: 47 107 94;
+    --radius: 0.75rem;
+
+    --activity-feeding: 91 141 184; /* #5B8DB8 */
+    --activity-sleep: 139 127 184; /* #8B7FB8 */
+    --activity-diaper: 201 166 107; /* #C9A66B */
+    --activity-meal: 217 137 91; /* #D9895B */
+    --activity-health: 200 85 61; /* #C8553D */
+    --activity-medication: 181 85 122; /* #B5557A */
+    --activity-photo: 47 107 94; /* #2F6B5E */
+    --activity-attendance: 63 143 107; /* #3F8F6B */
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+  }
+}

@@ -1,0 +1,39 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { homeKeys } from '@/features/home/hooks'
+import { checkIn, checkOut, getAttendanceDay, getChildAttendance, undoAttendance } from './api'
+
+export const attendanceKeys = {
+  all: ['attendance'] as const,
+  child: (childId: string) => [...attendanceKeys.all, 'child', childId] as const,
+  day: (day: string) => [...attendanceKeys.all, 'day', day] as const,
+}
+
+export const useChildAttendance = (childId: string) =>
+  useQuery({ queryKey: attendanceKeys.child(childId), queryFn: () => getChildAttendance(childId) })
+
+export const useAttendanceDay = (day: string) =>
+  useQuery({ queryKey: attendanceKeys.day(day), queryFn: () => getAttendanceDay(day) })
+
+function useInvalidateAttendance() {
+  const queryClient = useQueryClient()
+  return () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: attendanceKeys.all }),
+      queryClient.invalidateQueries({ queryKey: homeKeys.all }),
+    ])
+}
+
+export function useCheckIn() {
+  const onSuccess = useInvalidateAttendance()
+  return useMutation({ mutationFn: checkIn, onSuccess })
+}
+
+export function useCheckOut() {
+  const onSuccess = useInvalidateAttendance()
+  return useMutation({ mutationFn: checkOut, onSuccess })
+}
+
+export function useUndoAttendance() {
+  const onSuccess = useInvalidateAttendance()
+  return useMutation({ mutationFn: undoAttendance, onSuccess })
+}
