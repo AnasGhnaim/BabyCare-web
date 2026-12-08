@@ -10,6 +10,8 @@ export const medicationAuthSchema = z.object({
   endDate: z.string(),
   approvedBy: z.string(),
   revokedAt: z.string().nullable(),
+  /** Optional instructions from the guardian. */
+  note: z.string().optional(),
 })
 export type MedicationAuth = z.infer<typeof medicationAuthSchema>
 

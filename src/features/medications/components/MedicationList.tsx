@@ -30,7 +30,7 @@ export function MedicationList({ childId }: { childId: string }) {
               const status = medicationStatus(auth, today)
               return (
                 <li key={auth.id} className="flex flex-wrap items-center justify-between gap-3 py-4 first:pt-0 last:pb-0">
-                  <div>
+                  <div className="min-w-0">
                     <p className="font-medium">
                       {auth.medication} · {auth.dosage}
                     </p>
@@ -42,6 +42,7 @@ export function MedicationList({ childId }: { childId: string }) {
                       {' · '}
                       {t('medications.approvedBy', { name: auth.approvedByName })}
                     </p>
+                    {auth.note && <p className="mt-1 whitespace-pre-line text-sm">{auth.note}</p>}
                   </div>
                   <DotBadge {...tones[status]}>{t(`medications.status.${status}`)}</DotBadge>
                 </li>
