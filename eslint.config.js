@@ -23,6 +23,8 @@ export default tseslint.config(
     plugins: { 'react-hooks': reactHooks },
     rules: {
       'react-hooks/rules-of-hooks': 'error',
+      // Leading underscore marks a value dropped on purpose, e.g. in a rest destructure.
+      '@typescript-eslint/no-unused-vars': ['error', { varsIgnorePattern: '^_', ignoreRestSiblings: true }],
       'react-hooks/exhaustive-deps': 'error',
       'no-restricted-syntax': [
         'error',

@@ -425,7 +425,13 @@
     "day": "اليوم",
     "empty": "لا توجد أنشطة في هذا اليوم",
     "until": "حتى {{time}}",
-    "recordedBy": "سجّلتها {{name}}، {{time}}"
+    "recordedBy": "سجّلتها {{name}}، {{time}}",
+    "ofOffered": "{{consumed}} من {{offered}} مل",
+    "finished": "أنهى الكمية",
+    "sleepingSince": "نائم منذ {{time}}",
+    "temperature": "{{value}} °م",
+    "dose": "الجرعة: {{dose}}",
+    "photo": "الصورة {{n}} من {{total}}"
   },
   "attendance": {
     "date": "التاريخ",
@@ -499,5 +505,56 @@
     "profile": "حسابي",
     "yourName": "اسمك",
     "profileSaved": "تم حفظ حسابك"
+  },
+  "enums": {
+    "milkType": {
+      "BREAST": "رضاعة طبيعية",
+      "FORMULA": "حليب صناعي",
+      "MIXED": "مختلط"
+    },
+    "diaperKind": {
+      "WET": "مبلل",
+      "DIRTY": "متّسخ",
+      "BOTH": "مبلل ومتّسخ",
+      "DRY": "جاف"
+    },
+    "mealType": {
+      "BREAKFAST": "فطور",
+      "SNACK": "وجبة خفيفة",
+      "LUNCH": "غداء",
+      "DINNER": "عشاء"
+    },
+    "mealAmount": {
+      "ALL": "أكل كل الكمية",
+      "MOST": "أكل معظمها",
+      "HALF": "أكل النصف",
+      "LITTLE": "أكل القليل",
+      "NONE": "لم يأكل"
+    },
+    "symptom": {
+      "FEVER": "حرارة",
+      "COUGH": "سعال",
+      "RUNNY_NOSE": "رشح",
+      "VOMITING": "استفراغ",
+      "DIARRHEA": "إسهال",
+      "RASH": "طفح جلدي",
+      "TEETHING": "تسنين",
+      "LOW_APPETITE": "قلة شهية"
+    }
+  },
+  "duration": {
+    "minutes_zero": "{{count}} دقيقة",
+    "minutes_one": "دقيقة",
+    "minutes_two": "دقيقتان",
+    "minutes_few": "{{count}} دقائق",
+    "minutes_many": "{{count}} دقيقة",
+    "minutes_other": "{{count}} دقيقة",
+    "hours_zero": "{{count}} ساعة",
+    "hours_one": "ساعة",
+    "hours_two": "ساعتان",
+    "hours_few": "{{count}} ساعات",
+    "hours_many": "{{count}} ساعة",
+    "hours_other": "{{count}} ساعة",
+    "hoursMinutes": "{{hours}} س {{minutes}} د"
   }
 }

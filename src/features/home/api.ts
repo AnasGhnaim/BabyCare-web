@@ -3,7 +3,7 @@ import { medicationStatus } from '@/features/medications/types'
 import { dayInZone, todayInZone } from '@/lib/format'
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
-import { enrolledChildren, nurseryTimezone, pendingInvitations, subscriptionOf, userName } from '@/mocks/joins'
+import { enrolledChildren, nurseryTimezone, toActivityListItem, pendingInvitations, subscriptionOf } from '@/mocks/joins'
 import { currentNurseryId } from '@/mocks/session'
 import type { HomeSummary } from './types'
 
@@ -50,10 +50,10 @@ export async function getHomeSummary(): Promise<HomeSummary> {
       .sort((a, b) => b.day.localeCompare(a.day))
       .map(({ id, childId, day }) => ({ attendanceId: id, childId, childName: nameOf(childId), day })),
     recentActivities: db.activities
-      .filter((a) => children.has(a.childId) && dayInZone(a.occurredAt, timezone) === today)
+      .filter((a) => children.has(a.childId) && !a.deletedAt && dayInZone(a.occurredAt, timezone) === today)
       .sort((a, b) => b.recordedAt.localeCompare(a.recordedAt))
       .slice(0, RECENT_ACTIVITIES)
-      .map((a) => ({ ...a, recordedByName: userName(a.recordedBy), childName: nameOf(a.childId) })),
+      .map((a) => ({ ...toActivityListItem(a), childName: nameOf(a.childId) })),
     pendingInvitations:
       pendingInvitations(nurseryId, 'TEACHER').length + pendingInvitations(nurseryId, 'PARENT').length,
     subscription: { ...subscriptionOf(nurseryId) },

@@ -1,11 +1,12 @@
 import { addDays } from 'date-fns'
+import type { Activity, ActivityListItem } from '@/features/activities/types'
 import type { Attendance, AttendanceListItem } from '@/features/attendance/types'
 import type { Invitation } from '@/features/auth/types'
 import type { Child, ChildListItem } from '@/features/children/types'
 import type { Nursery, NurseryDetails, NurseryListItem } from '@/features/nurseries/types'
 import type { Payment, PaymentListItem } from '@/features/payments/types'
 import { ApiError } from '@/lib/api-error'
-import { DEFAULT_TIMEZONE } from '@/lib/format'
+import { DEFAULT_TIMEZONE, isRecordedLate } from '@/lib/format'
 import { db } from './db'
 
 /** Server-side joins and lookups the real API will do. */
@@ -87,6 +88,16 @@ export function toChildListItem(child: Child): ChildListItem {
     primaryTeacher: (primary && memberUser(primary.memberId)?.name) ?? null,
   }
 }
+
+export const toActivityListItem = (activity: Activity): ActivityListItem => ({
+  ...activity,
+  recordedByName: userName(activity.recordedBy),
+  late: isRecordedLate(activity),
+  medicationName:
+    activity.type === 'MEDICATION'
+      ? db.medicationAuths.find((m) => m.id === activity.payload.medicationAuthId)?.medication
+      : undefined,
+})
 
 export const toAttendanceListItem = (attendance: Attendance): AttendanceListItem => ({
   ...attendance,

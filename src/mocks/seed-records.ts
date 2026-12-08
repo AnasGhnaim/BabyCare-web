@@ -1,6 +1,7 @@
+// Same records as babycare-mobile/src/mocks/seed-records.ts: same ids and times.
 import { addDays, addMinutes, subDays } from 'date-fns'
 import { fromZonedTime } from 'date-fns-tz'
-import type { Activity, ActivityType } from '@/features/activities/types'
+import type { Activity } from '@/features/activities/types'
 import type { Attendance } from '@/features/attendance/types'
 import type { MedicationAuth } from '@/features/medications/types'
 import type { Report } from '@/features/reports/types'
@@ -14,11 +15,11 @@ const ACTIVITY_DAYS = 4
 /** Detailed records only where the demo logins look first. */
 const detailedNurseries = ['n-1', 'n-2']
 
-const at = (day: string, minutes: number) =>
+export const at = (day: string, minutes: number) =>
   addMinutes(fromZonedTime(`${day}T00:00:00`, DEFAULT_TIMEZONE), minutes)
 
 /** Jordanian week: Friday and Saturday off. Includes today when it is a working day. */
-const workingDays = Array.from({ length: ATTENDANCE_DAYS }, (_, i) => dayInZone(subDays(now, i))).filter(
+export const workingDays = Array.from({ length: ATTENDANCE_DAYS }, (_, i) => dayInZone(subDays(now, i))).filter(
   (day) => ![5, 6].includes(new Date(day).getUTCDay()),
 )
 
@@ -32,6 +33,9 @@ const teacherOf = new Map(
 )
 const recorder = (childId: string) => teacherOf.get(childId) ?? 'u-admin-1'
 
+const primaryGuardian = (childId: string) =>
+  seedGuardians.find((g) => g.childId === childId && g.isPrimary)?.userId ?? ''
+
 export const seedAttendance: Attendance[] = children.flatMap((child, c) =>
   workingDays.flatMap((day, d): Attendance[] => {
     if ((c + d * 3) % 11 === 0) return []
@@ -41,6 +45,7 @@ export const seedAttendance: Attendance[] = children.flatMap((child, c) =>
     // One forgotten check-out on the previous working day.
     const left = checkOut <= now && !(c === 5 && d === 1)
     const pickup = seedPickups.find((p) => p.childId === child.id)
+    const pickupId = left && pickup && d % 3 === 1 ? pickup.id : null
     return [
       {
         id: `at-${c}-${d}`,
@@ -49,33 +54,40 @@ export const seedAttendance: Attendance[] = children.flatMap((child, c) =>
         checkInBy: recorder(child.id),
         checkOutAt: left ? checkOut.toISOString() : null,
         checkOutBy: left ? recorder(child.id) : null,
-        pickupId: left && pickup && d % 3 === 1 ? pickup.id : null,
+        pickupId,
       },
     ]
   }),
 )
 
-interface Slot {
-  type: ActivityType
-  minutes: number
-  duration?: number
-  ml?: number
-  note?: string
-}
+type Slot = { minutes: number; duration?: number } & (
+  | Pick<Extract<Activity, { type: 'FEEDING' }>, 'type' | 'payload' | 'consumedMl'>
+  | Pick<Extract<Activity, { type: 'SLEEP' | 'DIAPER' | 'MEAL' | 'PHOTO' }>, 'type' | 'payload'>
+)
+
+const photo = (seed: string) => `https://picsum.photos/seed/${seed}/800/800`
 
 const infantDay: Slot[] = [
-  { type: 'FEEDING', minutes: 540, ml: 120 },
-  { type: 'DIAPER', minutes: 575 },
-  { type: 'SLEEP', minutes: 610, duration: 75 },
-  { type: 'FEEDING', minutes: 725, ml: 150 },
-  { type: 'DIAPER', minutes: 780 },
+  { type: 'FEEDING', minutes: 540, consumedMl: 120, payload: { milkType: 'FORMULA', offeredMl: 120 } },
+  { type: 'DIAPER', minutes: 575, payload: { kind: 'WET' } },
+  { type: 'SLEEP', minutes: 610, duration: 75, payload: {} },
+  { type: 'FEEDING', minutes: 725, consumedMl: 150, payload: { milkType: 'FORMULA', offeredMl: 150 } },
+  { type: 'DIAPER', minutes: 780, payload: { kind: 'DIRTY' } },
 ]
 const toddlerDay: Slot[] = [
-  { type: 'MEAL', minutes: 555, note: 'أكل معظم الفطور' },
-  { type: 'PHOTO', minutes: 630, note: 'نشاط رسم' },
-  { type: 'DIAPER', minutes: 660 },
-  { type: 'MEAL', minutes: 735, note: 'أرز وخضار، أكل الوجبة كاملة' },
-  { type: 'SLEEP', minutes: 780, duration: 60 },
+  {
+    type: 'MEAL',
+    minutes: 555,
+    payload: { mealType: 'BREAKFAST', items: 'لبنة وخبز', amount: 'MOST', note: 'أكل معظم الفطور' },
+  },
+  { type: 'PHOTO', minutes: 630, payload: { photoUrls: [photo('draw')], caption: 'نشاط رسم' } },
+  { type: 'DIAPER', minutes: 660, payload: { kind: 'WET' } },
+  {
+    type: 'MEAL',
+    minutes: 735,
+    payload: { mealType: 'LUNCH', items: 'أرز وخضار', amount: 'ALL', note: 'أكل الوجبة كاملة' },
+  },
+  { type: 'SLEEP', minutes: 780, duration: 60, payload: {} },
 ]
 
 export const seedActivities: Activity[] = children.flatMap((child, c) =>
@@ -90,25 +102,23 @@ export const seedActivities: Activity[] = children.flatMap((child, c) =>
       // Every few entries the teacher logs it later than 10 minutes.
       const recordedAt = addMinutes(endedAt ?? occurredAt, (c + s + d) % 6 === 0 ? 34 : 3)
       if (recordedAt > now) return []
+      const { minutes: _minutes, duration: _duration, ...typed } = slot
       return [
         {
+          consumedMl: null,
+          ...typed,
           id: `ac-${c}-${d}-${s}`,
           childId: child.id,
-          type: slot.type,
           occurredAt: occurredAt.toISOString(),
           endedAt: endedAt?.toISOString() ?? null,
           recordedAt: recordedAt.toISOString(),
           recordedBy: recorder(child.id),
-          consumedMl: slot.ml ?? null,
-          payload: slot.note ? { note: slot.note } : {},
-        },
+          deletedAt: null,
+        } as Activity,
       ]
     })
   }),
 )
-
-const primaryGuardian = (childId: string) =>
-  seedGuardians.find((g) => g.childId === childId && g.isPrimary)?.userId ?? ''
 
 export const seedMedicationAuths: MedicationAuth[] = children
   .filter((_, c) => c % 5 === 0)

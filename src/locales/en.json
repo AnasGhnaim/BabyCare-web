@@ -425,7 +425,13 @@
     "day": "Day",
     "empty": "No activities on this day",
     "until": "to {{time}}",
-    "recordedBy": "Recorded by {{name}}, {{time}}"
+    "recordedBy": "Recorded by {{name}}, {{time}}",
+    "ofOffered": "{{consumed}} of {{offered}} ml",
+    "finished": "Finished it all",
+    "sleepingSince": "Sleeping since {{time}}",
+    "temperature": "{{value}} °C",
+    "dose": "Dose: {{dose}}",
+    "photo": "Photo {{n}} of {{total}}"
   },
   "attendance": {
     "date": "Date",
@@ -499,5 +505,48 @@
     "profile": "My account",
     "yourName": "Your name",
     "profileSaved": "Account saved"
+  },
+  "enums": {
+    "milkType": {
+      "BREAST": "Breast milk",
+      "FORMULA": "Formula",
+      "MIXED": "Mixed"
+    },
+    "diaperKind": {
+      "WET": "Wet",
+      "DIRTY": "Dirty",
+      "BOTH": "Wet + dirty",
+      "DRY": "Dry"
+    },
+    "mealType": {
+      "BREAKFAST": "Breakfast",
+      "SNACK": "Snack",
+      "LUNCH": "Lunch",
+      "DINNER": "Dinner"
+    },
+    "mealAmount": {
+      "ALL": "Ate it all",
+      "MOST": "Ate most",
+      "HALF": "Ate half",
+      "LITTLE": "Ate a little",
+      "NONE": "Didn’t eat"
+    },
+    "symptom": {
+      "FEVER": "Fever",
+      "COUGH": "Cough",
+      "RUNNY_NOSE": "Runny nose",
+      "VOMITING": "Vomiting",
+      "DIARRHEA": "Diarrhea",
+      "RASH": "Rash",
+      "TEETHING": "Teething",
+      "LOW_APPETITE": "Low appetite"
+    }
+  },
+  "duration": {
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "hours_one": "{{count}} h",
+    "hours_other": "{{count}} h",
+    "hoursMinutes": "{{hours}} h {{minutes}} min"
   }
 }
