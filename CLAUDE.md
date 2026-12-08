@@ -100,11 +100,13 @@ Subscription status badges: ACTIVE → success, GRACE → warning, SUSPENDED →
 - `ChildGuardian` { childId, userId, relation, isPrimary }
 - `TeacherAssignment` { childId, memberId, kind: PRIMARY|BACKUP }
 - `AuthorizedPickup` { id, childId, name, relation, phone, removedAt } — soft-removed so attendance history keeps the name.
-- `Attendance` { id, childId, checkInAt, checkInBy, checkOutAt, checkOutBy, pickupId }
+- `Attendance` { id, childId, checkInAt, checkInBy, checkOutAt, checkOutBy, pickupId, collectedByUserId }
+  - Collected by a guardian (`collectedByUserId`) or an authorized pickup (`pickupId`), never both. Check-out sends `{ guardianUserId }` or `{ pickupId }`.
   - One check-in per child per day. Mistakes can be undone the same day only; earlier days are read-only.
-- `Activity` { id, childId, type: FEEDING|SLEEP|DIAPER|MEAL|HEALTH|MEDICATION|PHOTO, occurredAt, endedAt, recordedAt, recordedBy, consumedMl, payload }
+- `Activity` { id, childId, type: FEEDING|SLEEP|DIAPER|MEAL|HEALTH|MEDICATION|PHOTO, occurredAt, endedAt, recordedAt, recordedBy, consumedMl, payload, deletedAt }
+  - `payload` is a discriminated union by `type` (see `src/features/activities/types.ts`, shared with mobile). `deletedAt` is a soft delete: hide those rows everywhere.
   - "Recorded late" = `recordedAt - (endedAt ?? occurredAt) > 10 min` → show a badge (timed activities like sleep count from their end).
-- `MedicationAuth` { id, childId, medication, dosage, startDate, endDate, approvedBy, revokedAt }
+- `MedicationAuth` { id, childId, medication, dosage, startDate, endDate, approvedBy, revokedAt, note? }
 - `Report` { id, childId, period: DAILY|WEEKLY|MONTHLY, fromDate, toDate, pdfUrl }
 
 ## Auth (mocked for now)

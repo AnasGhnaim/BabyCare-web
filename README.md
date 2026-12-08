@@ -109,17 +109,27 @@ Child           { id, nurseryId, roomId, name, birthDate, photoUrl, allergies, m
 ChildGuardian   { childId, userId, relation, isPrimary }
 TeacherAssignment { childId, memberId, kind: 'PRIMARY'|'BACKUP' }
 AuthorizedPickup  { id, childId, name, relation, phone, removedAt }
-Attendance      { id, childId, checkInAt, checkInBy, checkOutAt, checkOutBy, pickupId }
-Activity        { id, childId, type, occurredAt, endedAt, recordedAt, recordedBy, consumedMl, payload: { note? } }
-MedicationAuth  { id, childId, medication, dosage, startDate, endDate, approvedBy, revokedAt }
+Attendance      { id, childId, checkInAt, checkInBy, checkOutAt, checkOutBy, pickupId, collectedByUserId }
+Activity        { id, childId, type, occurredAt, endedAt, recordedAt, recordedBy, consumedMl, payload, deletedAt }
+MedicationAuth  { id, childId, medication, dosage, startDate, endDate, approvedBy, revokedAt, note? }
 Report          { id, childId, period: 'DAILY'|'WEEKLY'|'MONTHLY', fromDate, toDate, pdfUrl }
 ```
 
 - Timestamps are ISO strings in UTC.
 - `birthDate`, `startDate`, `endDate`, `fromDate` and `toDate` are calendar dates (`yyyy-MM-dd`).
 - `Activity.type` is one of `FEEDING | SLEEP | DIAPER | MEAL | HEALTH | MEDICATION | PHOTO`.
-- `consumedMl` is used for feeding. `endedAt` is used for timed activities such as sleep.
-- `archivedAt` and `removedAt` were added to the original model. The API will need them too (see rules 6.3 and 6.4).
+- `consumedMl` is used for feeding. `endedAt` is used for timed activities such as sleep, and is `null` while the child is asleep.
+- `Activity.payload` is typed by `type` (every payload may also have a `note`):
+  - `FEEDING` `{ milkType: BREAST|FORMULA|MIXED, offeredMl }`
+  - `SLEEP` `{}`
+  - `DIAPER` `{ kind: WET|DIRTY|BOTH|DRY }`
+  - `MEAL` `{ mealType: BREAKFAST|SNACK|LUNCH|DINNER, items, amount: ALL|MOST|HALF|LITTLE|NONE }`
+  - `HEALTH` `{ temperatureC?, symptoms: string[] }`
+  - `MEDICATION` `{ medicationAuthId, doseGiven }`
+  - `PHOTO` `{ photoUrls: string[], caption? }`
+- `Activity.deletedAt` is a soft delete; deleted activities are hidden everywhere.
+- `Attendance` stores **either** `collectedByUserId` (a guardian) **or** `pickupId` (an authorized pickup), never both.
+- `archivedAt`, `removedAt`, `deletedAt`, `collectedByUserId` and `MedicationAuth.note` were added to the original model. The API needs them too.
 
 ## 6. Business rules (mobile must behave the same way)
 
@@ -132,8 +142,10 @@ Report          { id, childId, period: 'DAILY'|'WEEKLY'|'MONTHLY', fromDate, toD
 - A child has **at most one check-in per day**, and can't be checked in again after being checked out.
 - Check-in and check-out times are always "now". They can't be typed in or edited.
 - **At check-out, whoever records it must choose who collected the child**, and nothing is preselected. The choices are:
-  - "Guardian", stored as `pickupId: null`;
-  - one of the child's current `AuthorizedPickup` people, stored as their `pickupId`.
+  - each of the child's guardians **by name**, sent as `{ guardianUserId }` and stored as `collectedByUserId`;
+  - each of the child's current `AuthorizedPickup` people, sent as `{ pickupId }` and stored as `pickupId`.
+- A removed pickup, or a user who isn't one of the child's guardians, gets `pickupNotAuthorized`.
+- Older rows that recorded neither field show "Guardian".
 - A mistake can be undone **on the same day only**:
   - "Undo check-out" clears the check-out;
   - "Undo check-in" deletes the record.
@@ -178,6 +190,7 @@ Report          { id, childId, period: 'DAILY'|'WEEKLY'|'MONTHLY', fromDate, toD
 
 ### 6.6 Guardians and teachers
 - Each child has one **primary guardian**, who can't be removed (`primaryGuardian`).
+- A parent who accepts an invitation in mobile is saved with `relation: ''` and `isPrimary: false`. The web admin sets the relation afterwards on the Guardians tab.
 - Each child has **one PRIMARY teacher** and may have BACKUP teachers. Assigning a new primary replaces the old one.
 - When a teacher is deactivated, their assignments are removed.
 
@@ -228,11 +241,36 @@ The full list is in [src/lib/api-error.ts](src/lib/api-error.ts); its messages i
 
 ## 8. Not decided yet (decide with the owner, then keep both apps aligned)
 
-1. **Which children a teacher sees**: all children in the nursery, their room, or only children assigned to them through `TeacherAssignment`.
-2. **What each guardian sees and gets notified about**, and whether a non-primary guardian can approve medications.
-3. **Recording who collected the child**: when a guardian collects, attendance stores only "Guardian", not which guardian (`pickupId` is null). If you want the exact person, the model needs a new field, for example `collectedByUserId`, in both apps and the API.
-4. **Can teachers undo or check in children**, or only the admin? The web assumes teachers can do attendance (`checkInBy` can be any staff member).
-5. **Real-time updates** between the apps (polling or push). Not designed yet.
+Decided in the mobile app (see `babycare-mobile/docs/WEB_SYNC.md`):
+- Teachers see all active children of their nursery; "my children" means PRIMARY or BACKUP.
+- Any guardian may create or revoke a medication authorization; `approvedBy` records who did.
+- Who collected the child is recorded by name (`collectedByUserId`, see 6.2).
+- Teachers check children in and out, and can undo on the same day.
+
+Still open:
+1. **Real-time updates** between the apps (polling or push). Not designed yet.
+
+## Synced from mobile (2026-12)
+
+The web now follows the contract the mobile app changed:
+- **Error codes:** added `webOnly`, `activityLocked`, `medicationNotAuthorized`, `photoConsentMissing`, `childNotPresent` and `invalidDates`, with the same Arabic and English texts. The web doesn't throw most of them.
+- **Activities:** payloads are typed per activity type, and deleted activities (`deletedAt`) are hidden on the timeline and on Home. Each timeline row shows its type's details:
+  - feeding: milk type, amount, and "finished";
+  - sleep: duration, or "sleeping since";
+  - diaper: kind;
+  - meal: meal, items and amount;
+  - health: temperature and symptoms;
+  - medication: medication name and dose;
+  - photo: thumbnails and caption.
+- **Attendance:** check-out lists each guardian by name plus the authorized pickups and sends `{ guardianUserId }` or `{ pickupId }`. "Collected by" shows the person's name.
+- **Medications:** the guardian's `note` is shown under each authorization.
+- **Guardians:** the admin can set or edit a guardian's relationship.
+- **Demo data:** the web seed now includes mobile's demo nursery with the same IDs, so n-1 has 55 children. That covers:
+  - ليان, آدم and جود, with their parents, teachers and pickups;
+  - their attendance, activities, medications and reports;
+  - the accepted teacher invitation `i-2`.
+
+  Teacher and parent phones are still refused on the web with `mobileOnly`.
 
 ## 9. Running the web app (for reference)
 
