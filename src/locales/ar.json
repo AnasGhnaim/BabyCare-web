@@ -388,7 +388,12 @@
     "primarySet": "تم تعيين ولي الأمر الأساسي",
     "removeTitle": "إزالة ولي الأمر؟",
     "removeDescription": "لن يتمكن {{name}} من متابعة هذا الطفل.",
-    "removed": "تمت إزالة ولي الأمر"
+    "removed": "تمت إزالة ولي الأمر",
+    "relationSaved": "تم حفظ صلة القرابة",
+    "relationHint": "مثال: الأم، الأب، الجدة",
+    "editRelation": "تعديل صلة القرابة",
+    "setRelation": "تحديد صلة القرابة",
+    "relationMissing": "صلة القرابة غير محددة"
   },
   "assignments": {
     "assign": "إسناد معلّمة",

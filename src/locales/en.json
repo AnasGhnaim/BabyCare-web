@@ -388,7 +388,12 @@
     "primarySet": "Primary guardian updated",
     "removeTitle": "Remove this guardian?",
     "removeDescription": "{{name}} will no longer be able to follow this child.",
-    "removed": "Guardian removed"
+    "removed": "Guardian removed",
+    "relationSaved": "Relationship saved",
+    "relationHint": "e.g. mother, father, grandmother",
+    "editRelation": "Edit relationship",
+    "setRelation": "Set relationship",
+    "relationMissing": "Relationship not set"
   },
   "assignments": {
     "assign": "Assign teacher",

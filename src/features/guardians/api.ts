@@ -3,7 +3,13 @@ import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
 import { newInvitation, pendingInvitations } from '@/mocks/joins'
 import { currentNurseryId, currentUserId, findActiveChild, findOwnChild } from '@/mocks/session'
-import { inviteParentSchema, type ChildGuardians, type InviteParentInput } from './types'
+import {
+  guardianRelationSchema,
+  inviteParentSchema,
+  type ChildGuardians,
+  type GuardianRelationInput,
+  type InviteParentInput,
+} from './types'
 
 interface GuardianRef {
   childId: string
@@ -67,4 +73,10 @@ export async function removeGuardian(ref: GuardianRef): Promise<void> {
   await delay()
   if (findGuardian(ref).isPrimary) throw new ApiError('primaryGuardian', 409)
   db.guardians = db.guardians.filter((g) => g.childId !== ref.childId || g.userId !== ref.userId)
+}
+
+export async function updateGuardianRelation({ relation, ...ref }: GuardianRef & GuardianRelationInput): Promise<void> {
+  const data = guardianRelationSchema.parse({ relation })
+  await delay()
+  findGuardian(ref).relation = data.relation
 }
