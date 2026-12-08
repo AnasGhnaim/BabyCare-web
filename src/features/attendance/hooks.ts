@@ -15,9 +15,12 @@ export const useChildAttendance = (childId: string) =>
 export const useAttendanceDay = (day: string) =>
   useQuery({ queryKey: attendanceKeys.day(day), queryFn: () => getAttendanceDay(day) })
 
-/** Who may collect the child; changes with guardians and pickups. */
+/**
+ * Who may collect the child. Never served from cache: a stale list could still offer a pickup
+ * person whose authorization was just removed.
+ */
 export const useCollectors = (childId: string) =>
-  useQuery({ queryKey: attendanceKeys.collectors(childId), queryFn: () => getCollectors(childId) })
+  useQuery({ queryKey: attendanceKeys.collectors(childId), queryFn: () => getCollectors(childId), gcTime: 0, staleTime: 0 })
 
 function useInvalidateAttendance() {
   const queryClient = useQueryClient()
