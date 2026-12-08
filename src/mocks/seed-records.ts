@@ -55,6 +55,7 @@ export const seedAttendance: Attendance[] = children.flatMap((child, c) =>
         checkOutAt: left ? checkOut.toISOString() : null,
         checkOutBy: left ? recorder(child.id) : null,
         pickupId,
+        collectedByUserId: left && !pickupId ? primaryGuardian(child.id) || null : null,
       },
     ]
   }),

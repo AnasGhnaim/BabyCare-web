@@ -458,7 +458,9 @@
     "undoCheckOut": "Undo check-out",
     "undoTitle": "Undo this record?",
     "undoDescription": "{{action}} for {{name}} today.",
-    "undone": "Record undone"
+    "undone": "Record undone",
+    "noCollectors": "This child has no guardians or authorized people yet. Add one on the child’s profile first.",
+    "authorizedPickup": "Authorized person"
   },
   "medications": {
     "title": "Medication authorizations",

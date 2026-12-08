@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FormDialog } from '@/components/common/FormDialog'
 import { QueryState } from '@/components/common/QueryState'
 import { Button } from '@/components/ui/button'
-import { usePickups } from '@/features/pickups/hooks'
+import { useCollectors } from '../hooks'
 import { CheckOutForm } from './CheckOutForm'
 
 interface CheckOutButtonProps {
@@ -33,10 +33,10 @@ export function CheckOutButton({ attendanceId, childId, childName }: CheckOutBut
 }
 
 function CheckOutBody({ attendanceId, childId, onDone }: Omit<CheckOutButtonProps, 'childName'> & { onDone: () => void }) {
-  const query = usePickups(childId)
+  const query = useCollectors(childId)
   return (
     <QueryState query={query}>
-      {(pickups) => <CheckOutForm attendanceId={attendanceId} pickups={pickups} onDone={onDone} />}
+      {(collectors) => <CheckOutForm attendanceId={attendanceId} collectors={collectors} onDone={onDone} />}
     </QueryState>
   )
 }

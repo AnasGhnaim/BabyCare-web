@@ -99,11 +99,20 @@ export const toActivityListItem = (activity: Activity): ActivityListItem => ({
       : undefined,
 })
 
+/** Same join as the mobile API: removed pickups keep their name. */
+function collectedBy({ childId, pickupId, collectedByUserId }: Attendance) {
+  const pickup = pickupId ? db.pickups.find((p) => p.id === pickupId) : undefined
+  if (pickup) return { collectedByName: pickup.name, collectedByRelation: pickup.relation }
+  if (!collectedByUserId) return { collectedByName: null, collectedByRelation: null }
+  const guardian = db.guardians.find((g) => g.childId === childId && g.userId === collectedByUserId)
+  return { collectedByName: userName(collectedByUserId), collectedByRelation: guardian?.relation || null }
+}
+
 export const toAttendanceListItem = (attendance: Attendance): AttendanceListItem => ({
   ...attendance,
   checkInByName: userName(attendance.checkInBy),
   checkOutByName: attendance.checkOutBy && userName(attendance.checkOutBy),
-  pickupName: db.pickups.find((p) => p.id === attendance.pickupId)?.name ?? null,
+  ...collectedBy(attendance),
 })
 
 export function nextInvoiceNo(year: string) {

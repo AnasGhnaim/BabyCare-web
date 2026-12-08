@@ -2,14 +2,14 @@ import { ApiError } from '@/lib/api-error'
 import { dayInZone, todayInZone } from '@/lib/format'
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
-import { nurseryTimezone, toAttendanceListItem, toChildListItem } from '@/mocks/joins'
+import { nurseryTimezone, toAttendanceListItem, toChildListItem, userName } from '@/mocks/joins'
 import { currentNurseryId, currentUserId, findActiveChild, findOwnChild } from '@/mocks/session'
 import {
   checkOutSchema,
-  GUARDIAN,
   type AttendanceDayItem,
   type AttendanceListItem,
   type CheckOutInput,
+  type Collector,
 } from './types'
 
 /** Newest first. */
@@ -60,25 +60,50 @@ export async function checkIn(childId: string): Promise<void> {
     checkOutAt: null,
     checkOutBy: null,
     pickupId: null,
+    collectedByUserId: null,
   })
 }
 
+/** Guardians by name (primary first), then active authorized pickups. Removed pickups are not offered. */
+export async function getCollectors(childId: string): Promise<Collector[]> {
+  await delay()
+  findActiveChild(childId)
+  const guardians = db.guardians
+    .filter((g) => g.childId === childId)
+    .sort((a, b) => Number(b.isPrimary) - Number(a.isPrimary))
+    .map((g): Collector => ({ kind: 'GUARDIAN', userId: g.userId, name: userName(g.userId), relation: g.relation }))
+  const pickups = db.pickups
+    .filter((p) => p.childId === childId && !p.removedAt)
+    .map(({ id, name, relation, phone }): Collector => ({ kind: 'PICKUP', pickupId: id, name, relation, phone }))
+  return [...guardians, ...pickups]
+}
+
+/** Stores the guardian or the pickup, never both. */
 export async function checkOut({ id, ...input }: CheckOutInput & { id: string }): Promise<void> {
-  const { collectedBy } = checkOutSchema.parse(input)
+  const collector = checkOutSchema.parse(input)
   await delay()
   const record = findTodayRecord(id)
   if (record.checkOutAt) throw new ApiError('alreadyCheckedOut', 409)
-  const pickupId = collectedBy === GUARDIAN ? null : collectedBy
-  if (pickupId && !db.pickups.some((p) => p.id === pickupId && p.childId === record.childId && !p.removedAt)) {
-    throw new ApiError('pickupNotAuthorized', 409)
-  }
-  Object.assign(record, { checkOutAt: new Date().toISOString(), checkOutBy: currentUserId(), pickupId })
+  const { childId } = record
+  const who =
+    'pickupId' in collector
+      ? db.pickups.some((p) => p.id === collector.pickupId && p.childId === childId && !p.removedAt) && {
+          pickupId: collector.pickupId,
+          collectedByUserId: null,
+        }
+      : db.guardians.some((g) => g.childId === childId && g.userId === collector.guardianUserId) && {
+          pickupId: null,
+          collectedByUserId: collector.guardianUserId,
+        }
+  if (!who) throw new ApiError('pickupNotAuthorized', 409)
+  Object.assign(record, { checkOutAt: new Date().toISOString(), checkOutBy: currentUserId(), ...who })
 }
 
 /** Reverts the latest step: the check-out if there is one, otherwise the check-in. */
 export async function undoAttendance(id: string): Promise<void> {
   await delay()
   const record = findTodayRecord(id)
-  if (record.checkOutAt) Object.assign(record, { checkOutAt: null, checkOutBy: null, pickupId: null })
-  else db.attendance = db.attendance.filter((a) => a.id !== id)
+  if (record.checkOutAt) {
+    Object.assign(record, { checkOutAt: null, checkOutBy: null, pickupId: null, collectedByUserId: null })
+  } else db.attendance = db.attendance.filter((a) => a.id !== id)
 }

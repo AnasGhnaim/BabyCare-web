@@ -458,7 +458,9 @@
     "undoCheckOut": "التراجع عن الخروج",
     "undoTitle": "التراجع عن التسجيل؟",
     "undoDescription": "{{action}} للطفل {{name}} اليوم.",
-    "undone": "تم التراجع"
+    "undone": "تم التراجع",
+    "noCollectors": "لا يوجد لهذا الطفل أولياء أمور أو أشخاص مخوّلون بعد. أضف أحدهم من ملف الطفل أولًا.",
+    "authorizedPickup": "شخص مخوّل"
   },
   "medications": {
     "title": "تصاريح الأدوية",

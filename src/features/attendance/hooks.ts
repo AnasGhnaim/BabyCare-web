@@ -1,11 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { homeKeys } from '@/features/home/hooks'
-import { checkIn, checkOut, getAttendanceDay, getChildAttendance, undoAttendance } from './api'
+import { checkIn, checkOut, getAttendanceDay, getChildAttendance, getCollectors, undoAttendance } from './api'
 
 export const attendanceKeys = {
   all: ['attendance'] as const,
   child: (childId: string) => [...attendanceKeys.all, 'child', childId] as const,
   day: (day: string) => [...attendanceKeys.all, 'day', day] as const,
+  collectors: (childId: string) => [...attendanceKeys.all, 'collectors', childId] as const,
 }
 
 export const useChildAttendance = (childId: string) =>
@@ -13,6 +14,10 @@ export const useChildAttendance = (childId: string) =>
 
 export const useAttendanceDay = (day: string) =>
   useQuery({ queryKey: attendanceKeys.day(day), queryFn: () => getAttendanceDay(day) })
+
+/** Who may collect the child; changes with guardians and pickups. */
+export const useCollectors = (childId: string) =>
+  useQuery({ queryKey: attendanceKeys.collectors(childId), queryFn: () => getCollectors(childId) })
 
 function useInvalidateAttendance() {
   const queryClient = useQueryClient()
