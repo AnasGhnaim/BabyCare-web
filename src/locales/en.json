@@ -66,7 +66,13 @@
     "attendanceClosed": "Earlier days can't be changed.",
     "pickupNotAuthorized": "This person is no longer authorized to collect the child.",
     "childArchived": "This child is archived. Restore them to make changes.",
-    "childPresent": "This child is checked in. Check them out before archiving."
+    "childPresent": "This child is checked in. Check them out before archiving.",
+    "webOnly": "This account is for the web dashboard. Please sign in from a browser.",
+    "activityLocked": "You can edit or delete your activities on the same day only.",
+    "medicationNotAuthorized": "There is no active medication authorization for this child today.",
+    "photoConsentMissing": "The guardians haven’t agreed to photos of this child.",
+    "childNotPresent": "Check the child in before logging activities.",
+    "invalidDates": "These dates are not valid. An authorization can’t start before today."
   },
   "validation": {
     "phone": "Enter a valid Jordanian mobile number, e.g. 79 123 4567",

@@ -28,6 +28,13 @@ export const API_ERROR_CODES = [
   'pickupNotAuthorized',
   'childArchived',
   'childPresent',
+  // Thrown by the mobile app and the API; listed so both apps share one code list.
+  'webOnly',
+  'activityLocked',
+  'medicationNotAuthorized',
+  'photoConsentMissing',
+  'childNotPresent',
+  'invalidDates',
 ] as const
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number]
