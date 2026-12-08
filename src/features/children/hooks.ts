@@ -29,6 +29,8 @@ export function useSaveChild(id: string | undefined) {
         queryClient.invalidateQueries({ queryKey: childKeys.all }),
         // Room occupancy.
         queryClient.invalidateQueries({ queryKey: roomKeys.all }),
+        // Staff details list each teacher's children by name and room.
+        queryClient.invalidateQueries({ queryKey: staffKeys.all }),
       ]),
   })
 }

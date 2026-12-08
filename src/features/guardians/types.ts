@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { phoneSchema, type Invitation, type User } from '@/features/auth/types'
+import { contactInviteSchema, type Invitation, type User } from '@/features/auth/types'
 import { requiredText } from '@/lib/text-schema'
 
 export const childGuardianSchema = z.object({
@@ -20,7 +20,7 @@ export interface ChildGuardians {
   invitations: Invitation[]
 }
 
-export const inviteParentSchema = z.object({ phone: phoneSchema })
+export const inviteParentSchema = contactInviteSchema
 export type InviteParentInput = z.infer<typeof inviteParentSchema>
 
 /** A parent who joins from the mobile app starts with an empty relation; the admin fills it in. */

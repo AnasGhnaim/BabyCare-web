@@ -6,6 +6,7 @@ import { Link } from 'react-router-dom'
 import { DataTable } from '@/components/common/DataTable'
 import { EmptyState } from '@/components/common/EmptyState'
 import { InitialAvatar } from '@/components/common/InitialAvatar'
+import { ViewButton } from '@/components/common/ViewButton'
 import { formatAge } from '@/lib/format'
 import { useUiStore } from '@/lib/ui-store'
 import type { ChildListItem } from '../types'
@@ -50,6 +51,15 @@ export function ChildrenTable({ query, filtered, archived, createAction }: Child
       column.accessor('primaryTeacher', {
         header: t('children.primaryTeacher'),
         cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() ?? '—'}</span>,
+      }),
+      column.display({
+        id: 'actions',
+        header: () => <span className="sr-only">{t('common.actions')}</span>,
+        cell: ({ row: { original } }) => (
+          <div className="flex justify-end">
+            <ViewButton to={original.id} name={original.name} />
+          </div>
+        ),
       }),
     ],
     [t, locale],

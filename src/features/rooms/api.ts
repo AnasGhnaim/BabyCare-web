@@ -40,4 +40,5 @@ export async function deleteRoom(id: string): Promise<void> {
   findRoom(id)
   if (roomOccupancy(id) > 0) throw new ApiError('roomNotEmpty', 409)
   db.rooms = db.rooms.filter((r) => r.id !== id)
+  for (const profile of db.teacherProfiles) if (profile.roomId === id) profile.roomId = null
 }

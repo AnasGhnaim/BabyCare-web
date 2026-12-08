@@ -31,7 +31,12 @@ export function ProfileForm({ user }: { user: User }) {
       <Form {...form}>
         <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <TextField name="name" label={t('settings.yourName')} />
-          <dl>
+          <dl className="grid gap-5 sm:grid-cols-2">
+            <Detail label={t('auth.email')}>
+              <bdi dir="ltr" className="break-all">
+                {user.email}
+              </bdi>
+            </Detail>
             <Detail label={t('auth.phone')}>
               <PhoneText phone={user.phone} />
             </Detail>

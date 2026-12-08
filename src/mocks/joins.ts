@@ -1,5 +1,6 @@
 import { addDays } from 'date-fns'
 import type { Activity, ActivityListItem } from '@/features/activities/types'
+import type { TeacherAssignment } from '@/features/assignments/types'
 import type { Attendance, AttendanceListItem } from '@/features/attendance/types'
 import type { Invitation } from '@/features/auth/types'
 import type { Child, ChildListItem } from '@/features/children/types'
@@ -44,6 +45,14 @@ export const userName = (userId: string) => db.users.find((u) => u.id === userId
 export function memberUser(memberId: string) {
   const member = db.members.find((m) => m.id === memberId)
   return db.users.find((u) => u.id === member?.userId)
+}
+
+/** One primary per child: a new primary replaces the old; re-assigning changes the kind. */
+export function putAssignment({ childId, memberId, kind }: TeacherAssignment) {
+  db.assignments = db.assignments.filter(
+    (a) => a.childId !== childId || (a.memberId !== memberId && !(kind === 'PRIMARY' && a.kind === 'PRIMARY')),
+  )
+  db.assignments.push({ childId, memberId, kind })
 }
 
 export const roomOccupancy = (roomId: string) => db.children.filter((c) => c.roomId === roomId && !c.archivedAt).length

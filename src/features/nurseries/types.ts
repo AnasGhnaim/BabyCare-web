@@ -1,12 +1,17 @@
 import { z } from 'zod'
-import { phoneSchema, type Invitation, type User } from '@/features/auth/types'
+import { emailSchema, phoneSchema, type Invitation, type User } from '@/features/auth/types'
 import type { Plan } from '@/features/plans/types'
+import { imageFieldSchema } from '@/lib/attachment'
+import { hexColorSchema, primaryColorSchema } from '@/lib/brand'
 import { planChoiceSchema, type Subscription } from '@/features/subscriptions/types'
 
 export const nurserySchema = z.object({
   id: z.string(),
   name: z.string(),
   logoUrl: z.string().nullable(),
+  /** Brand colors (#rrggbb) for the nursery's dashboard and app; BabyCare's by default. */
+  primaryColor: z.string(),
+  accentColor: z.string(),
   phone: z.string(),
   address: z.string(),
   city: z.string(),
@@ -41,10 +46,19 @@ export const nurseryInputSchema = z.object({
 })
 export type NurseryInput = z.infer<typeof nurseryInputSchema>
 
-export const ownerInviteSchema = z.object({ ownerPhone: phoneSchema })
+export const ownerInviteSchema = z.object({ ownerEmail: emailSchema, ownerPhone: phoneSchema })
 export type OwnerInviteInput = z.infer<typeof ownerInviteSchema>
 
+/** Logo and colors, set by the platform admin. */
+export const nurseryBrandingSchema = z.object({
+  logo: imageFieldSchema,
+  primaryColor: primaryColorSchema,
+  accentColor: hexColorSchema,
+})
+export type NurseryBrandingInput = z.infer<typeof nurseryBrandingSchema>
+
 export const createNurserySchema = nurseryInputSchema
+  .extend(nurseryBrandingSchema.shape)
   .extend(planChoiceSchema.shape)
   .extend(ownerInviteSchema.shape)
 export type CreateNurseryInput = z.infer<typeof createNurserySchema>

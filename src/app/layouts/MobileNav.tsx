@@ -6,7 +6,7 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/s
 import type { NavItem } from './nav'
 import { SidebarNav } from './SidebarNav'
 
-export function MobileNav({ items, subtitle }: { items: NavItem[]; subtitle: ReactNode }) {
+export function MobileNav({ items, subtitle, logo }: { items: NavItem[]; subtitle: ReactNode; logo?: ReactNode }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   return (
@@ -18,7 +18,7 @@ export function MobileNav({ items, subtitle }: { items: NavItem[]; subtitle: Rea
       </SheetTrigger>
       <SheetContent side="start" className="w-72 bg-card p-0" aria-describedby={undefined}>
         <SheetTitle className="sr-only">{t('common.mainNavigation')}</SheetTitle>
-        <SidebarNav items={items} subtitle={subtitle} onNavigate={() => setOpen(false)} />
+        <SidebarNav items={items} subtitle={subtitle} logo={logo} onNavigate={() => setOpen(false)} />
       </SheetContent>
     </Sheet>
   )

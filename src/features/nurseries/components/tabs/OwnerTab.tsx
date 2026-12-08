@@ -20,6 +20,9 @@ export function OwnerTab({ nursery }: { nursery: NurseryDetails }) {
       <Section title={t('owner.title')}>
         <dl className="grid gap-5 sm:grid-cols-2">
           <Detail label={t('owner.name')}>{owner.name || '—'}</Detail>
+          <Detail label={t('nurseries.ownerEmail')}>
+            <bdi dir="ltr" className="break-all">{owner.email}</bdi>
+          </Detail>
           <Detail label={t('nurseries.ownerPhone')}>
             <PhoneText phone={owner.phone} />
           </Detail>
@@ -34,7 +37,7 @@ export function OwnerTab({ nursery }: { nursery: NurseryDetails }) {
         <PendingInvitation
           invitation={invitation}
           timezone={nursery.timezone}
-          onChangePhone={() => setInviting(true)}
+          onChange={() => setInviting(true)}
         />
       ) : (
         <EmptyState

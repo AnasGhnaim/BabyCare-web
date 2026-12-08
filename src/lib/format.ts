@@ -43,6 +43,12 @@ export const formatDay = (day: string, locale: Locale) => formatDate(day, locale
 const formatUnit = (value: number, unit: string, locale: Locale) =>
   new Intl.NumberFormat(intlTag[locale], { style: 'unit', unit, unitDisplay: 'long' }).format(value)
 
+/** File sizes: "820 KB", "4.2 MB". */
+export function formatFileSize(bytes: number, locale: Locale) {
+  const [value, unit] = bytes < 1024 * 1024 ? [bytes / 1024, 'kilobyte'] : [bytes / (1024 * 1024), 'megabyte']
+  return new Intl.NumberFormat(intlTag[locale], { style: 'unit', unit, maximumFractionDigits: 1 }).format(value)
+}
+
 export const formatMl = (value: number, locale: Locale) =>
   new Intl.NumberFormat(intlTag[locale], { style: 'unit', unit: 'milliliter' }).format(value)
 

@@ -32,6 +32,14 @@ const activeNurseryRoutes: RouteObject[] = [
     lazy: async () => ({ Component: (await import('@/features/staff/pages/StaffPage')).StaffPage }),
   },
   {
+    path: 'staff/new',
+    lazy: async () => ({ Component: (await import('@/features/staff/pages/AddTeacherPage')).AddTeacherPage }),
+  },
+  {
+    path: 'staff/:memberId/edit',
+    lazy: async () => ({ Component: (await import('@/features/staff/pages/EditTeacherPage')).EditTeacherPage }),
+  },
+  {
     path: 'rooms',
     lazy: async () => ({ Component: (await import('@/features/rooms/pages/RoomsPage')).RoomsPage }),
   },

@@ -10,6 +10,7 @@ import { formatDate } from '@/lib/format'
 import { useUiStore } from '@/lib/ui-store'
 import type { NurseryDetails } from '../../types'
 import { EditNurseryDialog } from '../EditNurseryDialog'
+import { BrandingSection } from './BrandingSection'
 
 export function DetailsTab({ nursery }: { nursery: NurseryDetails }) {
   const { t } = useTranslation()
@@ -41,6 +42,7 @@ export function DetailsTab({ nursery }: { nursery: NurseryDetails }) {
           <UsageMeter label={t('nav.staff')} value={nursery.staffCount} max={nursery.plan.maxStaff} />
         </div>
       </Section>
+      <BrandingSection nursery={nursery} />
       <EditNurseryDialog open={editing} onOpenChange={setEditing} nursery={nursery} />
     </div>
   )

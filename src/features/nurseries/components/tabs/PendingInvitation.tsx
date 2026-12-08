@@ -14,10 +14,10 @@ import { useInviteOwner } from '../../hooks'
 interface PendingInvitationProps {
   invitation: Invitation
   timezone: string
-  onChangePhone: () => void
+  onChange: () => void
 }
 
-export function PendingInvitation({ invitation, timezone, onChangePhone }: PendingInvitationProps) {
+export function PendingInvitation({ invitation, timezone, onChange }: PendingInvitationProps) {
   const { t } = useTranslation()
   const locale = useUiStore((s) => s.locale)
   const inviteOwner = useInviteOwner()
@@ -26,7 +26,7 @@ export function PendingInvitation({ invitation, timezone, onChangePhone }: Pendi
 
   const resend = () =>
     inviteOwner.mutate(
-      { id: invitation.nurseryId, ownerPhone: invitation.phone },
+      { id: invitation.nurseryId, ownerEmail: invitation.email, ownerPhone: invitation.phone },
       { onSuccess: () => toast.success(t('owner.invited')), onError },
     )
 
@@ -35,8 +35,8 @@ export function PendingInvitation({ invitation, timezone, onChangePhone }: Pendi
       title={t('owner.pendingTitle')}
       actions={
         <div className="flex flex-wrap gap-2">
-          <Button variant="outline" onClick={onChangePhone}>
-            {t('auth.changePhone')}
+          <Button variant="outline" onClick={onChange}>
+            {t('owner.change')}
           </Button>
           <Button disabled={inviteOwner.isPending} onClick={resend}>
             {t('owner.resend')}
@@ -44,7 +44,10 @@ export function PendingInvitation({ invitation, timezone, onChangePhone }: Pendi
         </div>
       }
     >
-      <dl className="grid gap-5 sm:grid-cols-3">
+      <dl className="grid gap-5 sm:grid-cols-2">
+        <Detail label={t('nurseries.ownerEmail')}>
+          <bdi dir="ltr" className="break-all">{invitation.email}</bdi>
+        </Detail>
         <Detail label={t('nurseries.ownerPhone')}>
           <PhoneText phone={invitation.phone} />
         </Detail>

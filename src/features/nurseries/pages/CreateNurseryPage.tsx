@@ -10,9 +10,10 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Form } from '@/components/ui/form'
 import { errorCode } from '@/lib/api-error'
+import { DEFAULT_BRAND } from '@/lib/brand'
 import { useErrorToast } from '@/lib/use-error-toast'
 import { OWNER_STEP, wizardSteps } from '../components/wizard/steps'
-import { WizardSteps } from '../components/wizard/WizardSteps'
+import { WizardSteps } from '@/components/common/WizardSteps'
 import { useCreateNursery } from '../hooks'
 import { createNurserySchema, type CreateNurseryInput } from '../types'
 
@@ -26,7 +27,16 @@ export function CreateNurseryPage() {
     resolver: zodResolver(createNurserySchema),
     // Steps validate through trigger(), which does not start re-validation on change.
     mode: 'onTouched',
-    defaultValues: { name: '', phone: '', city: '', address: '', planId: '', interval: 'MONTHLY', ownerPhone: '' },
+    defaultValues: {
+      name: '',
+      phone: '',
+      city: '',
+      address: '',
+      logo: null,
+      ...DEFAULT_BRAND,
+      planId: '', interval: 'MONTHLY', ownerEmail: '',
+      ownerPhone: '',
+    },
   })
   const step = wizardSteps[stepIndex]
   const isLast = stepIndex === wizardSteps.length - 1
@@ -39,9 +49,9 @@ export function CreateNurseryPage() {
       },
       onError: (error) => {
         const code = errorCode(error)
-        if (code !== 'phoneInUse') return toastError(error)
+        if (code !== 'emailInUse') return toastError(error)
         setStepIndex(OWNER_STEP)
-        form.setError('ownerPhone', { message: `errors.${code}` })
+        form.setError('ownerEmail', { message: `errors.${code}` })
       },
     }),
   )
@@ -69,7 +79,12 @@ export function CreateNurseryPage() {
             >
               {t('common.back')}
             </Button>
-            <Button type="submit" disabled={createNursery.isPending}>
+            <Button
+              type="submit"
+              disabled={createNursery.isPending}
+              // Keeps focus in the field: its blur check would show an error, push this button down and swallow the click.
+              onMouseDown={(event) => event.preventDefault()}
+            >
               {isLast ? t('nurseries.createAndInvite') : t('common.next')}
             </Button>
           </div>

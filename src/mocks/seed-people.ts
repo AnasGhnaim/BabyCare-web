@@ -6,7 +6,7 @@ import type { ChildGuardian } from '@/features/guardians/types'
 import type { AuthorizedPickup } from '@/features/pickups/types'
 import type { Room } from '@/features/rooms/types'
 import { dayInZone } from '@/lib/format'
-import { seedMembers } from './seed'
+import { seedMembers, testEmail } from './seed'
 
 /** Deterministic: the same data on every reload. n-5 was just onboarded, so it is empty. */
 const sizes: Record<string, { children: number; staff: number }> = {
@@ -36,6 +36,7 @@ const pick = <T>(list: T[], index: number): T => list[index % list.length]!
 const phone = (prefix: string, index: number) => `+962${prefix}${String(index).padStart(7, '0')}`
 const person = (id: string, phoneNumber: string, name: string): User => ({
   id,
+  email: testEmail(id.replace(/^u-/, '')),
   phone: phoneNumber,
   name,
   locale: 'ar',

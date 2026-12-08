@@ -16,7 +16,7 @@ Until the API exists, all data comes from typed mocks behind a service layer (se
 
 Teachers and parents use the mobile app — never build screens for them here.
 
-Nurseries are onboarded **only by the super admin**: create nursery → choose plan + subscription → invite owner by phone → owner accepts invite via OTP and becomes NURSERY_ADMIN.
+Nurseries are onboarded **only by the super admin**: create nursery → choose plan + subscription → invite owner by email (+ contact phone) → owner creates an account with that email and a password, and becomes NURSERY_ADMIN.
 
 ## Tech stack (do not swap without asking)
 - React 18 + TypeScript (strict) + Vite
@@ -88,12 +88,14 @@ Subscription status badges: ACTIVE → success, GRACE → warning, SUSPENDED →
 
 ## Data model (mirror these names; the API will use them)
 - `Plan` { id, name, priceMonthly, priceYearly, maxChildren, maxStaff }
-- `Nursery` { id, name, logoUrl, phone, address, city, timezone, status: ACTIVE|SUSPENDED, createdAt }
+- `Nursery` { id, name, logoUrl, primaryColor, accentColor, phone, address, city, timezone, status: ACTIVE|SUSPENDED, createdAt }
+  - Branding is set by the super admin (create wizard step + "Edit branding"). Logo: PNG/JPG/WebP ≤ 2 MB. Colors are `#rrggbb`, BabyCare's by default; `primaryColor` must reach 4.5:1 contrast on white. The nursery dashboard repaints its tokens with them (`useBrandTheme`); the platform stays in BabyCare colors.
 - `Subscription` { id, nurseryId, planId, interval: MONTHLY|YEARLY, status: ACTIVE|GRACE|SUSPENDED, periodStart, periodEnd }
 - `Payment` { id, subscriptionId, nurseryId, amount, invoiceNo, paidAt, note }
-- `User` { id, phone, name, locale, platformRole: NONE|SUPER_ADMIN }
+- `User` { id, email, phone, name, locale, platformRole: NONE|SUPER_ADMIN } — email is the sign-in (unique, lower-case); phone is contact only. Passwords live only in the API (hashed).
 - `NurseryMember` { id, nurseryId, userId, role: ADMIN|TEACHER, active }
-- `Invitation` { id, nurseryId, phone, role: ADMIN|TEACHER|PARENT, childId?, expiresAt, acceptedAt, invitedBy }
+- `TeacherProfile` { memberId, firstName, lastName, birthDate, degree, degreeFile: { name, size, type, url } | null (PDF/JPG/PNG ≤ 5 MB), address, medicalNotes, roomId } — teachers only, entered by the admin in "Add teacher" (the teacher is a member before they create their account).
+- `Invitation` { id, nurseryId, email, phone, role: ADMIN|TEACHER|PARENT, childId?, expiresAt, acceptedAt, invitedBy }
 - `Room` { id, nurseryId, name, capacity }
 - `Child` { id, nurseryId, roomId, name, birthDate, photoUrl, allergies, medicalNotes, feedingInstructions, photoConsent, archivedAt }
   - Children are archived, never deleted: archived children leave lists, rooms and plan counts but keep their records; they are read-only until restored. A child who is checked in can't be archived.
@@ -110,7 +112,9 @@ Subscription status badges: ACTIVE → success, GRACE → warning, SUSPENDED →
 - `Report` { id, childId, period: DAILY|WEEKLY|MONTHLY, fromDate, toDate, pdfUrl }
 
 ## Auth (mocked for now)
-- Phone + 6-digit OTP. Mock OTP `123456` always works.
+- Email + password for everyone. Every mock account's password is `babycare123`.
+- Invited people create their account at `/signup` (email must match a pending invitation); `/forgot-password` always reports success; password change is in the user menu.
+- Unknown email and wrong password give the same error (`invalidCredentials`).
 - Mock users: one SUPER_ADMIN, one NURSERY_ADMIN per seeded nursery.
 - After login redirect by role: SUPER_ADMIN → `/platform`, NURSERY_ADMIN → `/dashboard`.
 - Dev-only role switcher in the user menu (hidden when `import.meta.env.PROD`).

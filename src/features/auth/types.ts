@@ -4,6 +4,9 @@ import { requiredText } from '@/lib/text-schema'
 
 export const userSchema = z.object({
   id: z.string(),
+  /** Sign-in identity, stored lower-case and unique. */
+  email: z.string(),
+  /** Contact number; not used to sign in. */
   phone: z.string(),
   name: z.string(),
   locale: z.enum(['ar', 'en']),
@@ -23,6 +26,8 @@ export type NurseryMember = z.infer<typeof nurseryMemberSchema>
 export const invitationSchema = z.object({
   id: z.string(),
   nurseryId: z.string(),
+  /** The invited person creates their account with this email. */
+  email: z.string(),
   phone: z.string(),
   role: z.enum(['ADMIN', 'TEACHER', 'PARENT']),
   childId: z.string().optional(),
@@ -52,16 +57,53 @@ export interface DevAccount {
 // Messages are i18n keys, translated by <FormMessage>.
 export const phoneSchema = z.string().regex(JO_MOBILE, 'validation.phone')
 
-export const requestOtpSchema = z.object({ phone: phoneSchema })
-export type RequestOtpInput = z.infer<typeof requestOtpSchema>
+export const emailSchema = z.string().trim().toLowerCase().max(254, 'validation.email').pipe(z.email('validation.email'))
 
-export const otpCodeSchema = z.object({
-  code: z.string().regex(/^\d{6}$/, 'validation.otp'),
+export const PASSWORD_MIN = 8
+
+/** For new passwords only; signing in accepts whatever the account has. */
+export const newPasswordSchema = z
+  .string()
+  .min(PASSWORD_MIN, 'validation.passwordShort')
+  .max(128, 'validation.passwordLong')
+  .regex(/\p{L}/u, 'validation.passwordWeak')
+  .regex(/\d/, 'validation.passwordWeak')
+
+const confirmed = <T extends { password: string; confirmPassword: string }>(values: T) =>
+  values.password === values.confirmPassword
+
+export const loginSchema = z.object({
+  email: emailSchema,
+  password: z.string().min(1, 'validation.required'),
 })
-export type OtpCodeInput = z.infer<typeof otpCodeSchema>
+export type LoginInput = z.infer<typeof loginSchema>
+
+/** First sign-in of an invited person: the email must match a pending invitation. */
+export const signUpSchema = z
+  .object({
+    email: emailSchema,
+    name: requiredText(80),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(confirmed, { message: 'validation.passwordMismatch', path: ['confirmPassword'] })
+export type SignUpInput = z.infer<typeof signUpSchema>
+
+export const forgotPasswordSchema = z.object({ email: emailSchema })
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'validation.required'),
+    password: newPasswordSchema,
+    confirmPassword: z.string(),
+  })
+  .refine(confirmed, { message: 'validation.passwordMismatch', path: ['confirmPassword'] })
+export type ChangePasswordInput = z.infer<typeof changePasswordSchema>
+
+/** Every invitation: email to sign in with, phone to reach them. */
+export const contactInviteSchema = z.object({ email: emailSchema, phone: phoneSchema })
+export type ContactInviteInput = z.infer<typeof contactInviteSchema>
 
 export const profileSchema = z.object({ name: requiredText(80) })
 export type ProfileInput = z.infer<typeof profileSchema>
-
-export const verifyOtpSchema = requestOtpSchema.extend(otpCodeSchema.shape)
-export type VerifyOtpInput = z.infer<typeof verifyOtpSchema>

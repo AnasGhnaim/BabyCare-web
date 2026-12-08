@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/api-error'
 import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
-import { memberUser } from '@/mocks/joins'
+import { memberUser, putAssignment } from '@/mocks/joins'
 import { currentNurseryId, findActiveChild, findOwnChild } from '@/mocks/session'
 import { assignmentInputSchema, type AssignmentInput, type AssignmentWithTeacher } from './types'
 
@@ -30,10 +30,7 @@ export async function assignTeacher({
     (m) => m.id === memberId && m.nurseryId === nurseryId && m.role === 'TEACHER' && m.active,
   )
   if (!isTeacher) throw new ApiError('notFound', 404)
-  db.assignments = db.assignments.filter(
-    (a) => a.childId !== childId || (a.memberId !== memberId && !(kind === 'PRIMARY' && a.kind === 'PRIMARY')),
-  )
-  db.assignments.push({ childId, memberId, kind })
+  putAssignment({ childId, memberId, kind })
 }
 
 export async function unassignTeacher({

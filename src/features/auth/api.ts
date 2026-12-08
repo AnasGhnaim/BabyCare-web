@@ -3,28 +3,30 @@ import { db } from '@/mocks/db'
 import { delay } from '@/mocks/delay'
 import { currentUserId } from '@/mocks/session'
 import {
+  changePasswordSchema,
+  forgotPasswordSchema,
+  loginSchema,
   profileSchema,
-  requestOtpSchema,
-  verifyOtpSchema,
+  signUpSchema,
+  type ChangePasswordInput,
   type DevAccount,
+  type ForgotPasswordInput,
   type Invitation,
+  type LoginInput,
   type ProfileInput,
-  type RequestOtpInput,
   type Session,
+  type SignUpInput,
   type User,
-  type VerifyOtpInput,
 } from './types'
 
-const MOCK_OTP = '123456'
-
-const findUser = (phone: string) => db.users.find((u) => u.phone === phone)
+const findUser = (email: string) => db.users.find((u) => u.email === email)
 
 const findAdminMembership = (userId: string) =>
   db.members.find((m) => m.userId === userId && m.role === 'ADMIN' && m.active)
 
 /** PARENT/TEACHER invitations are accepted in the mobile app. */
-const findAdminInvitation = (phone: string) =>
-  db.invitations.find((i) => i.phone === phone && i.role === 'ADMIN' && !i.acceptedAt)
+const findAdminInvitation = (email: string) =>
+  db.invitations.find((i) => i.email === email && i.role === 'ADMIN' && !i.acceptedAt)
 
 function createSession(user: User): Session {
   const token = `mock.${user.id}`
@@ -36,16 +38,8 @@ function createSession(user: User): Session {
   return { token, user: { ...user }, role: 'NURSERY_ADMIN', nurseryId: membership.nurseryId }
 }
 
-function acceptInvitation(invitation: Invitation, existing: User | undefined): User {
+function acceptInvitation(invitation: Invitation, user: User) {
   if (new Date(invitation.expiresAt) < new Date()) throw new ApiError('invitationExpired', 410)
-  const user: User = existing ?? {
-    id: crypto.randomUUID(),
-    phone: invitation.phone,
-    name: '',
-    locale: 'ar',
-    platformRole: 'NONE',
-  }
-  if (!existing) db.users.push(user)
   db.members.push({
     id: crypto.randomUUID(),
     nurseryId: invitation.nurseryId,
@@ -54,25 +48,53 @@ function acceptInvitation(invitation: Invitation, existing: User | undefined): U
     active: true,
   })
   invitation.acceptedAt = new Date().toISOString()
-  return user
 }
 
-export async function requestOtp(input: RequestOtpInput): Promise<void> {
-  const { phone } = requestOtpSchema.parse(input)
+/**
+ * Unknown email and wrong password give the same error, so the form doesn't reveal who has an account.
+ * Someone who already has an account (a parent, say) and is invited as an owner accepts by signing in.
+ */
+export async function login(input: LoginInput): Promise<Session> {
+  const { email, password } = loginSchema.parse(input)
   await delay()
-  if (!findUser(phone) && !findAdminInvitation(phone)) throw new ApiError('notRegistered', 404)
-}
-
-export async function verifyOtp(input: VerifyOtpInput): Promise<Session> {
-  const { phone, code } = verifyOtpSchema.parse(input)
-  await delay()
-  if (code !== MOCK_OTP) throw new ApiError('invalidOtp', 400)
-
-  const existing = findUser(phone)
-  const invitation = findAdminInvitation(phone)
-  const user = invitation ? acceptInvitation(invitation, existing) : existing
-  if (!user) throw new ApiError('notRegistered', 404)
+  const user = findUser(email)
+  if (!user || db.credentials.get(user.id) !== password) throw new ApiError('invalidCredentials', 401)
+  const invitation = findAdminInvitation(email)
+  if (invitation) acceptInvitation(invitation, user)
   return createSession(user)
+}
+
+/** An invited person's first sign-in: creates the account from the pending invitation. */
+export async function signUp(input: SignUpInput): Promise<Session> {
+  const { email, name, password } = signUpSchema.parse(input)
+  await delay()
+  // Added teachers already have a user, but no password until they sign up in the mobile app.
+  const existing = findUser(email)
+  if (existing && db.credentials.has(existing.id)) throw new ApiError('emailTaken', 409)
+  const invitation = db.invitations.find((i) => i.email === email && !i.acceptedAt)
+  if (!invitation) throw new ApiError('noInvitation', 404)
+  // Teachers and parents create their account in the mobile app.
+  if (invitation.role !== 'ADMIN') throw new ApiError('mobileOnly', 403)
+  if (new Date(invitation.expiresAt) < new Date()) throw new ApiError('invitationExpired', 410)
+  const user: User = { id: crypto.randomUUID(), email, phone: invitation.phone, name, locale: 'ar', platformRole: 'NONE' }
+  db.users.push(user)
+  db.credentials.set(user.id, password)
+  acceptInvitation(invitation, user)
+  return createSession(user)
+}
+
+/** Always succeeds, so the form doesn't reveal who has an account. The API emails a reset link. */
+export async function requestPasswordReset(input: ForgotPasswordInput): Promise<void> {
+  forgotPasswordSchema.parse(input)
+  await delay()
+}
+
+export async function changePassword(input: ChangePasswordInput): Promise<void> {
+  const { currentPassword, password } = changePasswordSchema.parse(input)
+  await delay()
+  const userId = currentUserId()
+  if (db.credentials.get(userId) !== currentPassword) throw new ApiError('wrongPassword', 400)
+  db.credentials.set(userId, password)
 }
 
 export async function updateProfile(input: ProfileInput): Promise<User> {
@@ -97,7 +119,7 @@ export async function getDevAccounts(): Promise<DevAccount[]> {
   })
 }
 
-/** Dev-only: sign in as a mock user without OTP. */
+/** Dev-only: sign in as a mock user without a password. */
 export async function devLogin(userId: string): Promise<Session> {
   const user = db.users.find((u) => u.id === userId)
   if (import.meta.env.PROD || !user) throw new ApiError('unauthorized', 401)

@@ -2,6 +2,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { EmailField } from '@/components/common/EmailField'
 import { PhoneField } from '@/components/common/PhoneField'
 import { Button } from '@/components/ui/button'
 import {
@@ -44,7 +45,7 @@ function InviteOwnerForm({ nurseryId, onDone }: { nurseryId: string; onDone: () 
   const inviteOwner = useInviteOwner()
   const form = useForm<OwnerInviteInput>({
     resolver: zodResolver(ownerInviteSchema),
-    defaultValues: { ownerPhone: '' },
+    defaultValues: { ownerEmail: '', ownerPhone: '' },
   })
 
   const onSubmit = (values: OwnerInviteInput) =>
@@ -55,14 +56,15 @@ function InviteOwnerForm({ nurseryId, onDone }: { nurseryId: string; onDone: () 
           toast.success(t('owner.invited'))
           onDone()
         },
-        onError: (error) => form.setError('ownerPhone', { message: `errors.${errorCode(error)}` }),
+        onError: (error) => form.setError('ownerEmail', { message: `errors.${errorCode(error)}` }),
       },
     )
 
   return (
     <Form {...form}>
       <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-        <PhoneField name="ownerPhone" label={t('nurseries.ownerPhone')} autoFocus />
+        <EmailField name="ownerEmail" label={t('nurseries.ownerEmail')} autoComplete="off" autoFocus />
+        <PhoneField name="ownerPhone" label={t('nurseries.ownerPhone')} />
         <DialogFooter className="gap-2">
           <Button type="button" variant="outline" onClick={onDone}>
             {t('common.cancel')}

@@ -8,15 +8,16 @@ import type { NavItem } from './nav'
 interface SidebarNavProps {
   items: NavItem[]
   subtitle: ReactNode
+  logo?: ReactNode
   onNavigate?: () => void
 }
 
-export function SidebarNav({ items, subtitle, onNavigate }: SidebarNavProps) {
+export function SidebarNav({ items, subtitle, logo, onNavigate }: SidebarNavProps) {
   const { t } = useTranslation()
   return (
     <div className="flex h-full flex-col gap-8 p-5">
       <div className="flex items-center gap-3 px-1 pt-1">
-        <Logo className="shrink-0" />
+        {logo ?? <Logo className="shrink-0" />}
         <div className="min-w-0">
           <p className="font-semibold">{t('app.name')}</p>
           <div className="truncate text-xs text-muted-foreground">{subtitle}</div>

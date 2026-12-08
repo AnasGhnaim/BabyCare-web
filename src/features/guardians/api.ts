@@ -44,17 +44,18 @@ export async function inviteParent({
   childId,
   ...input
 }: InviteParentInput & { childId: string }): Promise<void> {
-  const { phone } = inviteParentSchema.parse(input)
+  const { email, phone } = inviteParentSchema.parse(input)
   await delay()
   findActiveChild(childId)
-  const user = db.users.find((u) => u.phone === phone)
+  const user = db.users.find((u) => u.email === email)
   if (user && guardiansOf(childId).some((g) => g.userId === user.id)) {
     throw new ApiError('alreadyGuardian', 409)
   }
-  if (parentInvitations(childId).some((i) => i.phone === phone)) throw new ApiError('alreadyInvited', 409)
+  if (parentInvitations(childId).some((i) => i.email === email)) throw new ApiError('alreadyInvited', 409)
   db.invitations.push(
     newInvitation({
       nurseryId: currentNurseryId(),
+      email,
       phone,
       role: 'PARENT',
       childId,

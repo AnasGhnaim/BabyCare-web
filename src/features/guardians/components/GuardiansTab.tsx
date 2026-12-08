@@ -7,7 +7,7 @@ import { QueryState } from '@/components/common/QueryState'
 import { Section } from '@/components/common/Section'
 import { Button } from '@/components/ui/button'
 import { InvitationRow } from '@/features/invitations/components/InvitationRow'
-import { InvitePhoneForm } from '@/features/invitations/components/InvitePhoneForm'
+import { InviteContactForm } from '@/features/invitations/components/InviteContactForm'
 import { useGuardians, useInviteParent } from '../hooks'
 import { GuardianRow } from './GuardianRow'
 
@@ -43,8 +43,9 @@ export function GuardiansTab({ childId }: { childId: string }) {
         title={t('guardians.invite')}
         description={t('guardians.inviteDescription')}
       >
-        <InvitePhoneForm
-          label={t('guardians.parentPhone')}
+        <InviteContactForm
+          emailLabel={t('guardians.parentEmail')}
+          phoneLabel={t('guardians.parentPhone')}
           pending={inviteParent.isPending}
           onInvite={(values, callbacks) => inviteParent.mutate({ ...values, childId }, callbacks)}
           onDone={() => setInviting(false)}

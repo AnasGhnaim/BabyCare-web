@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { childKeys } from '@/features/children/hooks'
+import { staffKeys } from '@/features/staff/hooks'
 import { createRoom, deleteRoom, getRooms, updateRoom } from './api'
 import type { RoomInput } from './types'
 
@@ -15,8 +16,9 @@ function useInvalidateRooms() {
   return () =>
     Promise.all([
       queryClient.invalidateQueries({ queryKey: roomKeys.all }),
-      // Children carry their room name.
+      // Children and teachers carry their room name.
       queryClient.invalidateQueries({ queryKey: childKeys.all }),
+      queryClient.invalidateQueries({ queryKey: staffKeys.all }),
     ])
 }
 

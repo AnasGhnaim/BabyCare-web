@@ -20,6 +20,12 @@ export const useSessionStore = create<SessionState>()(
       updateUser: (user) => set(({ session }) => ({ session: session && { ...session, user } })),
       clear: () => set(({ session, lastUserId }) => ({ session: null, lastUserId: session?.user.id ?? lastUserId })),
     }),
-    { name: 'babycare.session', partialize: ({ session }) => ({ session }) },
+    {
+      name: 'babycare.session',
+      partialize: ({ session }) => ({ session }),
+      // v1: email + password sign-in. Older sessions (phone + code) sign in again.
+      version: 1,
+      migrate: () => ({ session: null }),
+    },
   ),
 )

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { staffKeys } from '@/features/staff/hooks'
-import { devLogin, getDevAccounts, requestOtp, updateProfile, verifyOtp } from './api'
+import { changePassword, devLogin, getDevAccounts, login, requestPasswordReset, signUp, updateProfile } from './api'
 import { homePath } from './roles'
 import { useSessionStore } from './store'
 import type { Session } from './types'
@@ -22,12 +22,20 @@ function useStartSession() {
   }
 }
 
-export const useRequestOtp = () => useMutation({ mutationFn: requestOtp })
-
-export function useVerifyOtp() {
+/** On success the session store updates and <GuestOnly> redirects by role. */
+export function useLogin() {
   const onSuccess = useStartSession()
-  return useMutation({ mutationFn: verifyOtp, onSuccess })
+  return useMutation({ mutationFn: login, onSuccess })
 }
+
+export function useSignUp() {
+  const onSuccess = useStartSession()
+  return useMutation({ mutationFn: signUp, onSuccess })
+}
+
+export const useRequestPasswordReset = () => useMutation({ mutationFn: requestPasswordReset })
+
+export const useChangePassword = () => useMutation({ mutationFn: changePassword })
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient()

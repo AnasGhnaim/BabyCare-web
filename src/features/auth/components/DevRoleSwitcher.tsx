@@ -20,7 +20,7 @@ export function DevRoleSwitcher({ currentUserId }: { currentUserId: string }) {
         {accounts.map(({ user, role, nurseryName }) => (
           <DropdownMenuRadioItem key={user.id} value={user.id}>
             <span>
-              <span className="block">{user.name || <bdi dir="ltr">{user.phone}</bdi>}</span>
+              <span className="block">{user.name || <bdi dir="ltr">{user.email}</bdi>}</span>
               <span className="block text-xs text-muted-foreground">{nurseryName ?? t(`roles.${role}`)}</span>
             </span>
           </DropdownMenuRadioItem>

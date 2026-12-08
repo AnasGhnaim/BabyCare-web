@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button'
 import type { Invitation } from '@/features/auth/types'
 import { useNurseryTimezone } from '@/features/nurseries/hooks'
 import { formatDate } from '@/lib/format'
-import { formatPhone } from '@/lib/phone'
 import { useUiStore } from '@/lib/ui-store'
 import { useFeedback } from '@/lib/use-feedback'
 import { useCancelInvitation, useResendInvitation } from '../hooks'
@@ -27,9 +26,18 @@ export function InvitationRow({ invitation }: { invitation: Invitation }) {
 
   return (
     <PersonRow
-      initial=""
-      name={<PhoneText phone={invitation.phone} />}
-      detail={`${t('owner.expiresAt')} ${formatDate(invitation.expiresAt, locale, timezone)}`}
+      initial={invitation.email}
+      name={
+        <bdi dir="ltr" className="break-all">
+          {invitation.email}
+        </bdi>
+      }
+      detail={
+        <>
+          <PhoneText phone={invitation.phone} /> · {t('owner.expiresAt')}{' '}
+          {formatDate(invitation.expiresAt, locale, timezone)}
+        </>
+      }
       badges={
         <DotBadge tint={status.tint} dot={status.dot}>
           {status.label}
@@ -48,7 +56,7 @@ export function InvitationRow({ invitation }: { invitation: Invitation }) {
           <ConfirmButton
             size="sm"
             title={t('invitations.cancelTitle')}
-            description={t('invitations.cancelDescription', { phone: `⁦${formatPhone(invitation.phone)}⁩` })}
+            description={t('invitations.cancelDescription', { email: `⁦${invitation.email}⁩` })}
             confirmLabel={t('invitations.cancel')}
             pending={cancel.isPending}
             onConfirm={(close) =>

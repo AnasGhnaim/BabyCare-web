@@ -27,7 +27,8 @@ export interface MySubscription {
 }
 
 export const planChoiceSchema = z.object({
-  planId: z.string().min(1, 'validation.choosePlan'),
+  // A radio group with nothing checked reads as null.
+  planId: z.string('validation.choosePlan').min(1, 'validation.choosePlan'),
   interval: intervalSchema,
 })
 export type PlanChoice = z.infer<typeof planChoiceSchema>

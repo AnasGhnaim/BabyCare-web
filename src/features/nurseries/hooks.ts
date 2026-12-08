@@ -14,6 +14,7 @@ import {
   suspendNursery,
   updateMyNursery,
   updateNursery,
+  updateNurseryBranding,
 } from './api'
 
 export const nurseryKeys = {
@@ -63,6 +64,11 @@ export function useCreateNursery() {
 export function useUpdateNursery() {
   const onSuccess = useInvalidateNurseries()
   return useMutation({ mutationFn: updateNursery, onSuccess })
+}
+
+export function useUpdateNurseryBranding() {
+  const onSuccess = useInvalidateNurseries()
+  return useMutation({ mutationFn: updateNurseryBranding, onSuccess })
 }
 
 export function useUpdateMyNursery() {

@@ -7,6 +7,7 @@ import { StatusBadge } from '@/components/common/StatusBadge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PlanBadge } from '@/features/plans/components/PlanBadge'
+import { NurseryLogo } from '../components/NurseryLogo'
 import { NurseryStatusAction } from '../components/NurseryStatusAction'
 import { DetailsTab } from '../components/tabs/DetailsTab'
 import { OwnerTab } from '../components/tabs/OwnerTab'
@@ -45,7 +46,12 @@ function NurseryContent({ nursery }: { nursery: NurseryDetails }) {
   return (
     <>
       <PageHeader
-        title={nursery.name}
+        title={
+          <span className="flex items-center gap-3">
+            <NurseryLogo {...nursery} className="size-12 text-xl" />
+            {nursery.name}
+          </span>
+        }
         description={
           <div className="flex flex-wrap gap-2 pt-1">
             <StatusBadge status={nursery.subscription.status} />

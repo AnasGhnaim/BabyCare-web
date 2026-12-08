@@ -2,44 +2,46 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
-import { z } from 'zod'
+import { EmailField } from '@/components/common/EmailField'
 import { FormActions } from '@/components/common/FormActions'
 import { PhoneField } from '@/components/common/PhoneField'
 import { Form } from '@/components/ui/form'
-import { phoneSchema } from '@/features/auth/types'
+import { contactInviteSchema, type ContactInviteInput } from '@/features/auth/types'
 import { errorCode } from '@/lib/api-error'
 
-const schema = z.object({ phone: phoneSchema })
-type Values = z.infer<typeof schema>
-
-interface InvitePhoneFormProps {
-  label: string
+interface InviteContactFormProps {
+  emailLabel: string
+  phoneLabel: string
   pending: boolean
   onInvite: (
-    values: Values,
+    values: ContactInviteInput,
     callbacks: { onSuccess: () => void; onError: (error: unknown) => void },
   ) => void
   onDone: () => void
 }
 
-/** Invite by phone; API errors appear under the field. */
-export function InvitePhoneForm({ label, pending, onInvite, onDone }: InvitePhoneFormProps) {
+/** Invite by email (to sign in) and phone (to reach them); API errors appear under the email. */
+export function InviteContactForm({ emailLabel, phoneLabel, pending, onInvite, onDone }: InviteContactFormProps) {
   const { t } = useTranslation()
-  const form = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { phone: '' } })
+  const form = useForm<ContactInviteInput>({
+    resolver: zodResolver(contactInviteSchema),
+    defaultValues: { email: '', phone: '' },
+  })
 
-  const onSubmit = (values: Values) =>
+  const onSubmit = (values: ContactInviteInput) =>
     onInvite(values, {
       onSuccess: () => {
         toast.success(t('owner.invited'))
         onDone()
       },
-      onError: (error) => form.setError('phone', { message: `errors.${errorCode(error)}` }),
+      onError: (error) => form.setError('email', { message: `errors.${errorCode(error)}` }),
     })
 
   return (
     <Form {...form}>
       <form noValidate onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
-        <PhoneField name="phone" label={label} autoFocus />
+        <EmailField name="email" label={emailLabel} autoComplete="off" autoFocus />
+        <PhoneField name="phone" label={phoneLabel} />
         <FormActions onCancel={onDone} pending={pending} submitLabel={t('owner.send')} />
       </form>
     </Form>
